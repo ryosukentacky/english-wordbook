@@ -1,0 +1,26 @@
+name: Extract wordbook archive
+on:
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract archive into repository root
+        run: |
+          unzip -o english-wordbook.zip
+          mv english-wordbook/README.md english-wordbook/WORDLIST.md english-wordbook/build_pages.py ./
+          mv english-wordbook/words english-wordbook/docs ./
+          if [ -d english-wordbook/images ]; then mv english-wordbook/images ./; fi
+          rm -rf english-wordbook english-wordbook.zip
+          ls -la
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Upload english-wordbook files" || echo "nothing to commit"
+          git push
